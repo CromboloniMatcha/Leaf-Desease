@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apple Leaf Disease Detection</title>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    .card {
+      max-width: 500px;
+      margin: 30px auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .intro-card {
+      text-align: left;
+    }
+
+    .intro-card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #2c3e50;
+    }
+
+    .intro-card h3 {
+      margin: 6px 0 10px 0;
+      font-size: 16px;
+      color: #27ae60;
+    }
+
+    .intro-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+
+    .intro {
+      margin-bottom: 20px;
+    }
+
+    .intro h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #2c3e50;
+    }
+
+    .intro h3 {
+      margin: 6px 0;
+      font-size: 16px;
+      color: #27ae60;
+    }
+
+    .intro p {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 60px auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 22px;
+      color: #2c3e50;
+    }
+
+    p.subtitle {
+      margin-top: 0;
+      font-size: 14px;
+      color: #7f8c8d;
+    }
+
+    input[type="file"] {
+      margin: 16px 0;
+    }
+
+    button {
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #219150;
+    }
+
+    .preview {
+      margin-top: 20px;
+    }
+
+    .preview img {
+      max-width: 100%;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f0f9f4;
+      display: none;
+    }
+
+    .result h3 {
+      margin: 0 0 6px 0;
+      color: #2c3e50;
+    }
+
+    .confidence {
+      font-size: 14px;
+      color: #555;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+
+<body>
+  
+  <div class="card intro-card">
+  <h2>Yanuar Noor Wicaksono</h2>
+  <h3>Apple Leaf Disease Detection System</h3>
+  <p>
+    Proyek ini merupakan sistem berbasis computer vision yang secara otomatis mengklasifikasikan 
+    citra daun apel ke dalam kategori berpenyakit (Apple Scab) atau sehat menggunakan Convolutional Neural Network (CNN).
+     Sistem ini bertujuan untuk membantu deteksi dini penyakit tanaman melalui analisis berbasis citra.
+  </p>
+  </div>
+
+  <div class="container">
+    <h1>Apple Leaf Disease Detection</h1>
+    <p class="subtitle">CNN-based Image Classification</p>
+
+    <form id="uploadForm">
+      <input type="file" name="image" accept="image/*" required />
+      <br>
+      <button type="submit">Predict</button>
+    </form>
+
+    <div class="preview">
+      <img id="previewImage" />
+    </div>
+
+    <div class="result" id="resultBox">
+      <h3 id="resultText"></h3>
+      <div class="confidence" id="confidenceText"></div>
+    </div>
+
+    <footer>
+      Computer Vision Project
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const previewImage = document.getElementById("previewImage");
+    const resultBox = document.getElementById("resultBox");
+    const resultText = document.getElementById("resultText");
+    const confidenceText = document.getElementById("confidenceText");
+
+    // Preview image
+    form.image.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        previewImage.src = URL.createObjectURL(file);
+        previewImage.style.display = "block";
+        resultBox.style.display = "none";
+      }
+    });
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      resultText.textContent = `Prediction: ${data.class_name}`;
+      confidenceText.textContent = `Confidence: ${data.confidence}%`;
+
+      resultBox.style.display = "block";
+    });
+  </script>
+
+</body>
+</html>
